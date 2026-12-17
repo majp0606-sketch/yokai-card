@@ -181,13 +181,14 @@ function startGame(deck, online = false) {
   NAMES = online ? ['あなた', 'あいて'] : null;
   game = new Game(deck, {
     log: m => { addLog(m); if (online) OL.send({ t: 'log', m }); },
-    update: () => { render(); if (online) OL.dirty(); },
+    update: () => { render(); TRACK.dirty(); if (online) OL.dirty(); },
     block: (o, att, bl) => o.id === 'you' ? humanBlock(o, att, bl)
       : online ? OL.askBlock(att, bl) : Promise.resolve(AI.block(game, o, att, bl)),
     choose: (p, t, o, n) => p.id === 'you' ? humanChoose(p, t, o, n)
       : online ? OL.askChoose(t, o, n) : Promise.resolve(AI.choose(game, p, t, o, n)),
     end: winner => {
       busy = true; render();
+      TRACK.push();
       if (online) OL.sendEnd(winner.id === 'you');
       showResult(winner.id === 'you');
     },
@@ -196,13 +197,14 @@ function startGame(deck, online = false) {
   $('start').hidden = true; $('game').hidden = false;
   game.log(online ? `\u0001A：${DECK_NAME[deck]}　\u0001B：${DECK_NAME[game.cpu.deckColor]}` : `あなた：${DECK_NAME[deck]}　CPU：${DECK_NAME[game.cpu.deckColor]}`);
   game.log(game.current === 0 ? (online ? '\u0001Aが先攻' : 'あなたが先攻') : (online ? '\u0001Bが先攻' : 'CPUが先攻'));
+  TRACK.start(online ? 'room' : 'cpu', online ? OL.code : null);
   nextTurn();
 }
 function showResult(win) {
   setTimeout(() => openModal(`<div class="result">${win ? '勝ち！' : '負け…'}</div>
     <div class="btns"><button class="btn" onclick="closeModal();backToStart()">もどる</button></div>`), 600);
 }
-function backToStart() { OL.close(); NAMES = null; ctl = localCtl; game = null; $('game').hidden = true; $('start').hidden = false; }
+function backToStart() { if (OL.mode !== 'guest') TRACK.stop(); OL.close(); NAMES = null; ctl = localCtl; game = null; $('game').hidden = true; $('start').hidden = false; }
 
 document.querySelectorAll('.deckBtn').forEach(b => b.onclick = () => startGame(b.dataset.deck));
 $('ruleBtn').onclick = showRules; $('ruleBtn0').onclick = showRules;

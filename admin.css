@@ -1,0 +1,32 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; }
+body { background: #1b1530; color: #f1ecff; font-family: 'Hiragino Maru Gothic ProN', 'Yu Gothic', sans-serif; max-width: 640px; margin: 0 auto; padding: 12px; }
+button { font: inherit; color: inherit; background: none; border: none; cursor: pointer; }
+.btn { background: #e07a93; color: #fff; padding: 10px 20px; border-radius: 20px; }
+.link { color: #b6a9dd; text-decoration: underline; padding: 4px 8px; }
+.center { display: flex; flex-direction: column; align-items: center; gap: 16px; margin-top: 30vh; }
+#msg { color: #e07a93; font-size: 14px; }
+header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; }
+.stats div { background: #2a2145; border-radius: 12px; padding: 10px; text-align: center; }
+.stats small { display: block; color: #b6a9dd; font-size: 12px; }
+.stats b { font-size: 26px; color: #8fd0ff; }
+h2 { font-size: 16px; margin: 8px 0; }
+.none { color: #b6a9dd; font-size: 14px; }
+.game { display: flex; justify-content: space-between; align-items: center; background: #2a2145; border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; width: 100%; text-align: left; }
+.game small { color: #b6a9dd; }
+.game .tag { background: #4a3d72; border-radius: 8px; padding: 2px 8px; font-size: 12px; margin-right: 6px; }
+.game.room .tag { background: #e07a93; }
+.side { background: #2a2145; border-radius: 12px; padding: 8px; margin-bottom: 8px; }
+.side.cur { outline: 2px solid #8fd0ff; }
+.side h3 { font-size: 14px; display: flex; justify-content: space-between; margin-bottom: 4px; }
+.side h3 small { color: #b6a9dd; font-weight: normal; }
+.row { display: flex; gap: 4px; flex-wrap: wrap; align-items: center; min-height: 20px; margin: 4px 0; }
+.row label { font-size: 11px; color: #b6a9dd; width: 34px; }
+.row img { height: 64px; border-radius: 4px; }
+.row.field img { height: 96px; transition: transform .2s; }
+.row img.t { transform: rotate(90deg) scale(.7); }
+.row img.s { transform: rotate(180deg); }
+.row img.t.s { transform: rotate(270deg) scale(.7); }
+.log { font-size: 12px; color: #b6a9dd; line-height: 1.6; background: #2a2145; border-radius: 12px; padding: 8px; }
+.log div:last-child { color: #f1ecff; }

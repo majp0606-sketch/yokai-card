@@ -20,6 +20,7 @@ const OL = {
   make(deck) {
     OL.lock(`<h2>部屋を作っています…</h2>`);
     NET.host(code => {
+      OL.code = code;
       OL.lock(`<h2>合言葉</h2><div class="code">${code}</div><div class="txt" style="text-align:center">友達に伝えて「部屋に入る」で入れてもらってね<br>待っています…</div>`);
     }, () => {
       OL.mode = 'host'; OL.listen();

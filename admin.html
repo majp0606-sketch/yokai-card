@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>管理</title>
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<div id="login" class="center"><h1>管理画面</h1><button id="loginBtn" class="btn">Googleでログイン</button><p id="msg"></p></div>
+<div id="main" hidden>
+  <header><b>管理画面</b><button id="logoutBtn" class="link">ログアウト</button></header>
+  <div class="stats">
+    <div><small>今開いている人</small><b id="sOnline">-</b></div>
+    <div><small>今日のアクセス</small><b id="sToday">-</b></div>
+    <div><small>合計アクセス</small><b id="sTotal">-</b></div>
+  </div>
+  <h2>プレイ中の試合</h2>
+  <div id="games"><p class="none">なし</p></div>
+</div>
+<div id="watch" hidden>
+  <header><button id="backBtn" class="link">← 一覧</button><b id="wTitle"></b></header>
+  <div id="board"></div>
+</div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="fbconfig.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>
