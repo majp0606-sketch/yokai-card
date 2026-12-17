@@ -131,7 +131,7 @@ const OL = {
       game = OL.mirror(d.s);
       selected = selUid ? game.you.field.find(c => c.uid === selUid) || null : null;
       if (first) {
-        busy = false; NAMES = ['あいて', 'あなた']; ctl = OL.netCtl;
+        busy = false; NAMES = ['あいて', 'あなた']; ctl = OL.netCtl; renderLog();
         $('modal').dataset.lock = ''; closeModal();
         $('start').hidden = true; $('game').hidden = false;
       }

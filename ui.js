@@ -38,8 +38,8 @@ const RULE_HTML = `<div class="rules">
 function showRules() { openModal(`<h2>ルール</h2>${RULE_HTML}`); }
 
 // ---- 表示 ----
-function addLog(m) { logs.push(fixNames(m)); if (logs.length > 30) logs.shift(); renderLog(); }
-function renderLog() { $('log').innerHTML = logs.slice(-2).map(m => `<div>${m}</div>`).join(''); }
+function addLog(m) { logs.push(m); if (logs.length > 30) logs.shift(); renderLog(); }
+function renderLog() { $('log').innerHTML = logs.slice(-2).map(m => `<div>${fixNames(m)}</div>`).join(''); }
 
 function backs(p, n, cls = () => '') {
   return Array.from({ length: n }, (_, i) => `<img class="${cls(i)}" src="${BACK_IMG[p.deckColor]}" alt="">`).join('');
