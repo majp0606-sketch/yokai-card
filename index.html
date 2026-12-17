@@ -10,12 +10,14 @@
 <div id="app">
   <section id="start" class="screen">
     <h1>妖怪カードゲーム</h1>
-    <p class="sub">デッキを選んでください</p>
+    <p class="sub">デッキを選んでCPUと対戦</p>
     <div class="decks">
       <button class="deckBtn blue" data-deck="blue"><img src="b19.jpg" alt=""><span>青紫「妖怪」</span></button>
       <button class="deckBtn black" data-deck="black"><img src="k19.jpg" alt=""><span>黒「怨霊」</span></button>
     </div>
+    <button class="btn" id="friendBtn">友達と対戦</button>
     <button class="link" id="ruleBtn0">ルール</button>
+    <img class="counter" src="https://hits.sh/majp0606-sketch.github.io/yokai-card.svg?label=%E3%82%A2%E3%82%AF%E3%82%BB%E3%82%B9&amp;color=e07a93&amp;labelColor=2a2145" alt="">
   </section>
 
   <section id="game" class="screen" hidden>
@@ -38,5 +40,8 @@
 <script src="rules.js"></script>
 <script src="ai.js"></script>
 <script src="ui.js"></script>
+<script src="peerjs.min.js"></script>
+<script src="net.js"></script>
+<script src="online.js"></script>
 </body>
 </html>

@@ -1,6 +1,16 @@
 // 画面の表示と操作
 const $ = id => document.getElementById(id);
 let game = null, selected = null, busy = false, logs = [];
+let NAMES = null;   // 友達対戦のときの呼び名 [A, B]
+const fixNames = m => NAMES ? String(m).replaceAll('\u0001A', NAMES[0]).replaceAll('\u0001B', NAMES[1]) : m;
+// 操作の送り先（CPU戦と友達対戦の親はこの端末のゲームへ、子はネットへ）
+const localCtl = {
+  summon: card => act(() => game.summon(game.you, card)),
+  mana: card => game.placeMana(game.you, card),
+  attack: (a, t) => act(() => game.attack(game.you, a, t)),
+  end: () => { selected = null; game.endTurn(); nextTurn(); },
+};
+let ctl = localCtl;
 
 // ---- ダイアログ ----
 function openModal(html) { $('modalBox').innerHTML = html; $('modal').hidden = false; }
@@ -28,7 +38,7 @@ const RULE_HTML = `<div class="rules">
 function showRules() { openModal(`<h2>ルール</h2>${RULE_HTML}`); }
 
 // ---- 表示 ----
-function addLog(m) { logs.push(m); if (logs.length > 30) logs.shift(); renderLog(); }
+function addLog(m) { logs.push(fixNames(m)); if (logs.length > 30) logs.shift(); renderLog(); }
 function renderLog() { $('log').innerHTML = logs.slice(-2).map(m => `<div>${m}</div>`).join(''); }
 
 function backs(p, n, cls = () => '') {
@@ -48,7 +58,7 @@ function zoneHtml(p, side) {
 }
 function showGrave(p) {
   if (!p.grave.length) return;
-  openModal(`<h2>${p.name}の墓地</h2><div class="pickRow" id="gr"></div><div class="btns"><button class="btn gray" onclick="closeModal()">とじる</button></div>`);
+  openModal(`<h2>${fixNames(p.name)}の墓地</h2><div class="pickRow" id="gr"></div><div class="btns"><button class="btn gray" onclick="closeModal()">とじる</button></div>`);
   p.grave.forEach(c => { const el = cardEl(c); el.onclick = () => showDetail(c); $('gr').appendChild(el); });
 }
 
@@ -62,7 +72,7 @@ function render() {
   $('youGrave').onclick = () => showGrave(y);
   $('cpuShields').onclick = () => { if (selected && game.validTargets(y).shield) doAttack('shield'); };
   $('endBtn').disabled = !myTurn || busy;
-  $('endBtn').textContent = myTurn ? 'ターン終了' : 'CPUの番';
+  $('endBtn').textContent = myTurn ? 'ターン終了' : (NAMES ? 'あいての番' : 'CPUの番');
 
   const targets = selected ? game.validTargets(y) : null;
   $('cpuShields').classList.toggle('target', !!(targets && targets.shield));
@@ -113,13 +123,13 @@ function handMenu(card) {
    <button class="btn" id="mSummon" ${canS ? '' : 'disabled'}>召喚</button>
    <button class="btn" id="mMana" ${canM ? '' : 'disabled'}>マナに置く（+${card.cost}）</button>
    <button class="btn gray" onclick="closeModal()">とじる</button></div>`);
-  $('mSummon').onclick = async () => { closeModal(); await act(() => game.summon(y, card)); };
-  $('mMana').onclick = () => { closeModal(); game.placeMana(y, card); };
+  $('mSummon').onclick = () => { closeModal(); ctl.summon(card); };
+  $('mMana').onclick = () => { closeModal(); ctl.mana(card); };
 }
 
 // ---- 操作 ----
 async function act(fn) { busy = true; selected = null; render(); await fn(); busy = false; render(); }
-async function doAttack(target) { const a = selected; await act(() => game.attack(game.you, a, target)); }
+function doAttack(target) { const a = selected; selected = null; ctl.attack(a, target); }
 
 // 効果の対象を選ぶ（あなた用）
 function humanChoose(p, title, options, count) {
@@ -155,6 +165,7 @@ async function nextTurn() {
   await game.startTurn();
   if (game.over) return;
   if (game.cur() === game.cpu) {
+    if (OL.mode === 'host') { busy = false; render(); return; }   // 友達の操作を待つ
     busy = true; render();
     await AI.takeTurn(game);
     if (game.over) return;
@@ -163,27 +174,36 @@ async function nextTurn() {
   }
   busy = false; render();
 }
-$('endBtn').onclick = () => { if (busy || game.cur() !== game.you) return; selected = null; game.endTurn(); nextTurn(); };
+$('endBtn').onclick = () => { if (busy || !game || game.over || game.cur() !== game.you) return; ctl.end(); };
 
-function startGame(deck) {
-  logs = []; selected = null; busy = false;
+function startGame(deck, online = false) {
+  logs = []; selected = null; busy = false; ctl = localCtl;
+  NAMES = online ? ['あなた', 'あいて'] : null;
   game = new Game(deck, {
-    log: addLog, update: render,
-    block: (o, att, bl) => o.id === 'you' ? humanBlock(o, att, bl) : Promise.resolve(AI.block(game, o, att, bl)),
-    choose: (p, t, o, n) => p.id === 'you' ? humanChoose(p, t, o, n) : Promise.resolve(AI.choose(game, p, t, o, n)),
+    log: m => { addLog(m); if (online) OL.send({ t: 'log', m }); },
+    update: () => { render(); if (online) OL.dirty(); },
+    block: (o, att, bl) => o.id === 'you' ? humanBlock(o, att, bl)
+      : online ? OL.askBlock(att, bl) : Promise.resolve(AI.block(game, o, att, bl)),
+    choose: (p, t, o, n) => p.id === 'you' ? humanChoose(p, t, o, n)
+      : online ? OL.askChoose(t, o, n) : Promise.resolve(AI.choose(game, p, t, o, n)),
     end: winner => {
       busy = true; render();
-      setTimeout(() => openModal(`<div class="result">${winner.id === 'you' ? '勝ち！' : '負け…'}</div>
-        <div class="btns"><button class="btn" onclick="closeModal();backToStart()">もう一回</button></div>`), 600);
+      if (online) OL.sendEnd(winner.id === 'you');
+      showResult(winner.id === 'you');
     },
   });
+  if (online) { game.you.name = '\u0001A'; game.cpu.name = '\u0001B'; }
   $('start').hidden = true; $('game').hidden = false;
-  addLog(`あなた：${DECK_NAME[deck]}　CPU：${DECK_NAME[game.cpu.deckColor]}`);
-  addLog(game.current === 0 ? 'あなたが先攻' : 'CPUが先攻');
+  game.log(online ? `\u0001A：${DECK_NAME[deck]}　\u0001B：${DECK_NAME[game.cpu.deckColor]}` : `あなた：${DECK_NAME[deck]}　CPU：${DECK_NAME[game.cpu.deckColor]}`);
+  game.log(game.current === 0 ? (online ? '\u0001Aが先攻' : 'あなたが先攻') : (online ? '\u0001Bが先攻' : 'CPUが先攻'));
   nextTurn();
 }
-function backToStart() { game = null; $('game').hidden = true; $('start').hidden = false; }
+function showResult(win) {
+  setTimeout(() => openModal(`<div class="result">${win ? '勝ち！' : '負け…'}</div>
+    <div class="btns"><button class="btn" onclick="closeModal();backToStart()">もどる</button></div>`), 600);
+}
+function backToStart() { OL.close(); NAMES = null; ctl = localCtl; game = null; $('game').hidden = true; $('start').hidden = false; }
 
 document.querySelectorAll('.deckBtn').forEach(b => b.onclick = () => startGame(b.dataset.deck));
 $('ruleBtn').onclick = showRules; $('ruleBtn0').onclick = showRules;
-$('modal').onclick = e => { if (e.target.id === 'modal' && !$('pickOk')) closeModal(); };
+$('modal').onclick = e => { if (e.target.id === 'modal' && !$('pickRow') && !$('modal').dataset.lock) closeModal(); };

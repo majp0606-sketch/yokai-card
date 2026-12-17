@@ -88,3 +88,11 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 .rules { text-align: left; font-size: 14px; line-height: 1.7; }
 .rules h3 { font-size: 15px; margin-top: 8px; color: var(--ok); }
 .result { font-size: 32px; margin: 10px 0; }
+
+/* 友達対戦・カウンター */
+#friendBtn { padding: 12px 28px; font-size: 16px; }
+.counter { height: 20px; margin-top: 4px; opacity: .85; }
+.decks.small .deckBtn img { width: min(28vw, 110px); }
+.code { font-size: 54px; letter-spacing: 10px; color: var(--ok); margin: 6px 0; font-family: monospace; }
+.codeIn { width: 70%; font-size: 36px; text-align: center; letter-spacing: 8px; padding: 6px; border-radius: 12px;
+  border: 2px solid var(--line); background: var(--bg); color: var(--text); margin: 8px 0; }
