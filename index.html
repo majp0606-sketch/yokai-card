@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>妖怪カードゲーム</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <section id="start" class="screen">
+    <h1>妖怪カードゲーム</h1>
+    <p class="sub">デッキを選んでください</p>
+    <div class="decks">
+      <button class="deckBtn blue" data-deck="blue"><img src="b19.jpg" alt=""><span>青紫「妖怪」</span></button>
+      <button class="deckBtn black" data-deck="black"><img src="k19.jpg" alt=""><span>黒「怨霊」</span></button>
+    </div>
+    <button class="link" id="ruleBtn0">ルール</button>
+  </section>
+
+  <section id="game" class="screen" hidden>
+    <div class="opHand" id="cpuHand"></div>
+    <div class="zone" id="cpuZone"></div>
+    <div class="field" id="cpuField"></div>
+    <div class="mid">
+      <div id="log"></div>
+      <button class="link" id="ruleBtn">？</button>
+      <button id="endBtn">ターン終了</button>
+    </div>
+    <div class="field" id="youField"></div>
+    <div class="zone" id="youZone"></div>
+    <div class="hand" id="hand"></div>
+  </section>
+
+  <div id="modal" hidden><div class="box" id="modalBox"></div></div>
+</div>
+<script src="cards.js"></script>
+<script src="rules.js"></script>
+<script src="ai.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>
